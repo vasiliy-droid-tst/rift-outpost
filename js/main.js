@@ -4,7 +4,7 @@ import { parseMap, buildBoxes, LIGHTS, HINTS, CELL, cellAt } from './map.js';
 import { World, newPlayer, stepPlayer, eyeOf, P } from './physics.js';
 import { newHusk, updateHusk, makeHuskModel, poseHusk, rayHitsHusk } from './enemies.js';
 import { makeTextures } from './textures.js';
-import { Input } from './input.js';
+import { Input, isTouchDevice } from './input.js';
 import { Sound } from './audio.js';
 
 const $ = s => document.querySelector(s);
@@ -14,7 +14,10 @@ const FIRE_INTERVAL = 0.28;
 // ---------- renderer ----------
 const canvas = $('#game');
 const gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-gl.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+const TOUCH = isTouchDevice();
+document.body.classList.toggle('touch', TOUCH);
+// phones: render a bit below native resolution to keep the frame rate up
+gl.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 1.25 : 1.5));
 gl.outputColorSpace = THREE.SRGBColorSpace;
 gl.toneMapping = THREE.ACESFilmicToneMapping;
 gl.toneMappingExposure = 1.15;
@@ -167,6 +170,13 @@ function spawnImpact(p, colour) {
 
 // ---------- game state ----------
 const input = new Input(canvas);
+if (TOUCH) {
+  input.attachTouch({
+    stickZone: $('#stickZone'), stickBase: $('#stickBase'), stickKnob: $('#stickKnob'),
+    lookZone: $('#lookZone'), fire: $('#tFire'), jump: $('#tJump'), crouch: $('#tCrouch'),
+    leanL: $('#tLeanL'), leanR: $('#tLeanR'),
+  });
+}
 const sound = new Sound();
 let player, husks, huskModels = [], checkpoint, fireCool = 0, stepT = 0, hurtFlash = 0, startTime = 0, kills = 0;
 let state = 'menu'; // menu | playing | dead | won
@@ -220,6 +230,7 @@ function updateHud() {
 
 function showScreen(id) {
   for (const s of document.querySelectorAll('.screen')) s.classList.toggle('hidden', s.id !== id);
+  document.body.classList.toggle('playing', !id);   // phone controls only show while playing
 }
 
 // ---------- main loop ----------
@@ -327,6 +338,7 @@ function die(reason) {
   state = 'dead'; player.dead = true;
   $('#deathReason').textContent = reason;
   showScreen('deathScreen');
+  input.resetTouch();
   document.exitPointerLock?.();
 }
 
@@ -335,6 +347,7 @@ function win() {
   const secs = (performance.now() - startTime) / 1000;
   $('#winStats').textContent = `Time ${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, '0')} · Husks destroyed ${kills}/${husks.length}`;
   showScreen('winScreen');
+  input.resetTouch();
   document.exitPointerLock?.();
 }
 
@@ -347,8 +360,23 @@ function play() {
     state = 'playing';
   }
   showScreen(null);
-  input.lock();
+  if (TOUCH) {
+    input.resetTouch();
+    // full screen, sideways: best effort, some browsers refuse
+    const el = document.documentElement;
+    if (!document.fullscreenElement && el.requestFullscreen) {
+      el.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+    }
+  } else input.lock();
 }
+
+function pause() {
+  if (state !== 'playing') return;
+  state = 'paused'; input.resetTouch(); showScreen('pauseScreen');
+}
+$('#tPause').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); pause(); });
+// leaving the app (switching apps, locking the phone) pauses the game
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 $('#startBtn').onclick = play;
 $('#retryBtn').onclick = play;
 $('#againBtn').onclick = () => { state = 'menu'; play(); };
@@ -357,11 +385,14 @@ $('#restartBtn').onclick = () => { state = 'menu'; play(); };
 input.onLockChange = locked => {
   if (!locked && state === 'playing') { state = 'paused'; showScreen('pauseScreen'); }
 };
-canvas.addEventListener('click', () => { if (state === 'playing' && !input.locked) input.lock(); });
+canvas.addEventListener('click', () => { if (!TOUCH && state === 'playing' && !input.locked) input.lock(); });
 
 const sens = $('#sens');
 sens.value = Math.round(input.sensitivity * 10000);
 sens.oninput = () => input.setSensitivity(sens.value / 10000);
+const tsens = $('#touchSens');
+tsens.value = Math.round(input.touchSens * 1000);
+tsens.oninput = () => input.setTouchSensitivity(tsens.value / 1000);
 $('#invert').checked = input.invertY;
 $('#invert').onchange = e => input.setInvert(e.target.checked);
 
