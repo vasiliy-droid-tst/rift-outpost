@@ -65,9 +65,9 @@ body.touch.playing #touch { display: block; }
   border-color: rgba(100,255,220,.6); color: #c8fff0; }
 .tbtn.fire.down { background: rgba(60,220,190,.45); }
 #tJump { right: calc(140px + env(safe-area-inset-right)); bottom: 24px; }
-#tCrouch { right: calc(118px + env(safe-area-inset-right)); bottom: 118px; }
-#tLeanL, #tLeanR { width: 58px; height: 58px; font-size: 20px; top: 38%; }
-#tLeanL { right: calc(108px + env(safe-area-inset-right)); }
+#tCrouch { right: calc(152px + env(safe-area-inset-right)); bottom: 118px; }
+#tLeanL, #tLeanR { width: 58px; height: 58px; font-size: 20px; top: 76px; }
+#tLeanL { right: calc(106px + env(safe-area-inset-right)); }
 #tLeanR { right: calc(34px + env(safe-area-inset-right)); }
 .tbtn.small { width: 46px; height: 46px; font-size: 14px; right: calc(16px + env(safe-area-inset-right)); top: 14px; }
 /* move the HUD out of the thumbs' way on phones */
@@ -82,3 +82,13 @@ body.touch h1 { font-size: 30px; }
   flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 18px; }
 #rotate div { font-size: 54px; }
 @media (orientation: portrait) { body.touch.playing #rotate { display: flex; } }
+/* short phone screens: slightly smaller buttons so nothing overlaps */
+@media (max-height: 340px) {
+  .tbtn { width: 64px; height: 64px; font-size: 11px; }
+  .tbtn.fire { width: 84px; height: 84px; bottom: 26px; }
+  #tJump { right: calc(126px + env(safe-area-inset-right)); bottom: 18px; }
+  #tCrouch { right: calc(136px + env(safe-area-inset-right)); bottom: 100px; }
+  #tLeanL, #tLeanR { width: 50px; height: 50px; top: 62px; }
+  #tLeanL { right: calc(92px + env(safe-area-inset-right)); }
+  #tLeanR { right: calc(30px + env(safe-area-inset-right)); }
+}

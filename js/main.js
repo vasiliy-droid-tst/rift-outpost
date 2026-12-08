@@ -223,7 +223,7 @@ function updateHud() {
   $('#hurt').style.opacity = Math.min(0.7, hurtFlash);
   const cx = Math.floor(player.pos[0] / CELL), cz = Math.floor(player.pos[2] / CELL);
   const h = HINTS.find(({ area: [x0, z0, x1, z1] }) => cx >= x0 && cx <= x1 && cz >= z0 && cz <= z1);
-  const text = h ? h.text : '';
+  const text = h ? (TOUCH && h.touch) || h.text : '';
   if (text !== hintText) { hintText = text; $('#hint').textContent = text; $('#hint').classList.toggle('show', !!text); }
   $('#stance').textContent = (player.crouching ? 'CROUCH' : 'STAND') + (Math.abs(player.lean) > 0.3 ? (player.lean < 0 ? ' · LEAN ◀' : ' · LEAN ▶') : '');
 }

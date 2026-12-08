@@ -45,10 +45,13 @@ export const LIGHTS = [
 
 // Tutorial prompts: shown while the player is inside the cell rectangle [x0, z0, x1, z1]
 export const HINTS = [
-  { area: [1, 1, 6, 5], text: 'WASD to move · mouse to look · Shift to sprint. Head for the vent to the east.' },
-  { area: [7, 3, 13, 3], text: 'Too low to stand: hold C or Ctrl to crouch.' },
-  { area: [14, 3, 19, 6], text: 'Crouch behind crates for cover. Hold Q / E to lean out and peek. Click to shoot.' },
-  { area: [16, 7, 16, 11], text: 'The walkway has a gap. Run and press Space to jump it.' },
+  { area: [1, 1, 6, 5], text: 'WASD to move · mouse to look · Shift to sprint. Head for the vent to the east.',
+    touch: 'Left thumb to move, right thumb to look. Push far forward to sprint. Head for the vent to the east.' },
+  { area: [7, 3, 13, 3], text: 'Too low to stand: hold C or Ctrl to crouch.', touch: 'Too low to stand: tap CROUCH.' },
+  { area: [14, 3, 19, 6], text: 'Crouch behind crates for cover. Hold Q / E to lean out and peek. Click to shoot.',
+    touch: 'Crouch behind crates for cover. Hold ◀ or ▶ to lean out and peek. Tap FIRE to shoot.' },
+  { area: [16, 7, 16, 11], text: 'The walkway has a gap. Run and press Space to jump it.',
+    touch: 'The walkway has a gap. Run and tap JUMP near the edge.' },
   { area: [16, 13, 16, 18], text: 'Something is waiting below. The rift is close.' },
   { area: [12, 19, 19, 22], text: 'Reach the rift to seal it.' },
 ];
