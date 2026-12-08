@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rift Outpost</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div id="crosshair"></div>
+    <div id="hint"></div>
+    <div id="toast"></div>
+    <div id="hurt"></div>
+    <div id="vitals">
+      <div class="label">HEALTH</div>
+      <div id="health">100</div>
+      <div class="bar"><div id="healthBar"></div></div>
+    </div>
+    <div id="stance">STAND</div>
+  </div>
+
+  <div id="startScreen" class="screen">
+    <div class="panel">
+      <h1>RIFT OUTPOST</h1>
+      <p class="tag">Prototype · movement and atmosphere test</p>
+      <p>Research Outpost Kessel went silent six hours ago. Something came through the rift beneath it.
+        Get to the rift chamber and seal it.</p>
+      <table class="keys">
+        <tr><td>Mouse</td><td>Look and aim</td></tr>
+        <tr><td>Left click</td><td>Fire</td></tr>
+        <tr><td>W A S D</td><td>Move</td></tr>
+        <tr><td>Shift</td><td>Sprint</td></tr>
+        <tr><td>Space</td><td>Jump</td></tr>
+        <tr><td>Ctrl (hold) / C (toggle)</td><td>Crouch</td></tr>
+        <tr><td>Q / E (hold)</td><td>Lean left / right</td></tr>
+        <tr><td>Esc</td><td>Pause</td></tr>
+      </table>
+      <button id="startBtn">Click to start</button>
+      <p class="small">Best in Chrome, Edge or Firefox on a computer with a mouse.</p>
+    </div>
+  </div>
+
+  <div id="pauseScreen" class="screen hidden">
+    <div class="panel">
+      <h2>Paused</h2>
+      <label class="row">Mouse sensitivity <input id="sens" type="range" min="5" max="60" step="1"></label>
+      <label class="row"><input id="invert" type="checkbox"> Invert mouse Y</label>
+      <button id="resumeBtn">Resume</button>
+      <button id="restartBtn" class="ghost">Restart level</button>
+    </div>
+  </div>
+
+  <div id="deathScreen" class="screen hidden">
+    <div class="panel">
+      <h2 class="red">You died</h2>
+      <p id="deathReason"></p>
+      <button id="retryBtn">Try again from checkpoint</button>
+    </div>
+  </div>
+
+  <div id="winScreen" class="screen hidden">
+    <div class="panel">
+      <h2 class="pink">Rift sealed</h2>
+      <p id="winStats"></p>
+      <p>That's the end of the movement prototype. Next up: co-op and versus.</p>
+      <button id="againBtn">Play again</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

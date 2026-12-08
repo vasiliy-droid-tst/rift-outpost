@@ -1,0 +1,43 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #e8dcd0;
+  font-family: "Segoe UI", system-ui, sans-serif; user-select: none; }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#hud { position: fixed; inset: 0; pointer-events: none; }
+#crosshair { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; transform: translate(-50%, -50%); }
+#crosshair::before, #crosshair::after { content: ""; position: absolute; background: rgba(160,255,230,.85); }
+#crosshair::before { left: 8px; top: 0; width: 2px; height: 18px; }
+#crosshair::after { top: 8px; left: 0; height: 2px; width: 18px; }
+#hint { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); max-width: 70vw; text-align: center;
+  background: rgba(10,6,5,.65); border: 1px solid rgba(255,120,60,.35); padding: 10px 16px; border-radius: 6px;
+  font-size: 16px; opacity: 0; transition: opacity .3s; }
+#hint.show { opacity: 1; }
+#toast { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); font-size: 22px; letter-spacing: 3px;
+  color: #ffd27a; opacity: 0; transition: opacity .3s; text-shadow: 0 0 10px #f80; }
+#toast.show { opacity: 1; }
+#hurt { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 40%, rgba(200,0,0,.9)); opacity: 0; }
+#vitals { position: absolute; left: 28px; bottom: 26px; }
+#vitals .label, #stance { font-size: 12px; letter-spacing: 3px; color: #b8a090; }
+#health { font-size: 44px; font-weight: 800; color: #ffb070; text-shadow: 0 0 12px rgba(255,100,30,.6); line-height: 1; }
+#vitals .bar { width: 180px; height: 6px; background: rgba(255,255,255,.12); margin-top: 6px; }
+#healthBar { height: 100%; width: 100%; background: linear-gradient(90deg, #ff4020, #ffb050); transition: width .2s; }
+#stance { position: absolute; right: 28px; bottom: 30px; }
+
+.screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at center, rgba(40,8,4,.75), rgba(0,0,0,.92)); z-index: 5; }
+.hidden { display: none !important; }
+.panel { width: min(560px, 92vw); padding: 28px 32px; background: rgba(18,10,8,.9); border: 1px solid rgba(255,110,50,.35);
+  border-radius: 10px; box-shadow: 0 0 40px rgba(255,60,20,.15); }
+h1 { margin: 0; font-size: 44px; letter-spacing: 8px; color: #ff7a3a; text-shadow: 0 0 18px rgba(255,80,20,.6); }
+h2 { margin: 0 0 12px; letter-spacing: 4px; }
+.red { color: #ff5a40; } .pink { color: #ff5aa0; }
+.tag { margin: 4px 0 16px; color: #b8a090; letter-spacing: 2px; font-size: 13px; }
+.small { color: #8a7a70; font-size: 12px; }
+.keys { width: 100%; border-collapse: collapse; margin: 14px 0 18px; font-size: 14px; }
+.keys td { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+.keys td:first-child { color: #ffb070; width: 48%; font-weight: 600; }
+button { display: block; width: 100%; margin-top: 10px; padding: 13px; font: inherit; font-weight: 700; letter-spacing: 2px;
+  color: #fff; background: linear-gradient(180deg, #d0441c, #8e2a10); border: 0; border-radius: 6px; cursor: pointer; }
+button:hover { filter: brightness(1.15); }
+button.ghost { background: rgba(255,255,255,.08); }
+.row { display: flex; align-items: center; gap: 12px; margin: 12px 0; }
+.row input[type=range] { flex: 1; }

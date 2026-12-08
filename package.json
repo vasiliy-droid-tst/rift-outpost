@@ -1,0 +1,1 @@
+{ "name": "rift-outpost", "private": true, "type": "module", "scripts": { "test": "node tests/physics-test.js" } }
