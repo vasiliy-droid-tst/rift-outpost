@@ -10,6 +10,7 @@ export class Input {
     this.yaw = Math.PI; this.pitch = 0;
     this.sensitivity = parseFloat(localStorage.getItem('rift.sens') || '0.0022');
     this.invertY = localStorage.getItem('rift.invert') === '1';
+    this.fullscreen = localStorage.getItem('rift.fullscreen') !== '0';   // computers: play full screen
     this.fireHeld = false; this.firePressed = false;
     this.jumpPressed = false;
     this.crouchToggle = false;
@@ -18,14 +19,18 @@ export class Input {
     // touch state
     this.stick = { id: null, ox: 0, oy: 0, x: 0, y: 0, sprint: false };
     this.lookIds = new Map();          // pointerId -> last {x, y}
-    this.touchFire = false; this.touchLean = 0;
+    this.touchFire = false; this.touchLean = 0; this.touchJump = false;
 
     addEventListener('keydown', e => {
+      // Ctrl is a game key (crouch), so while playing its browser shortcuts are switched off:
+      // otherwise Ctrl+S opens a save dialog, Ctrl+D a bookmark, and so on. The browser never
+      // lets a page stop Ctrl+W, Ctrl+T or Ctrl+N this way; main.js handles those (full screen
+      // with the keyboard locked, and a warning before the tab closes).
+      if (['Space', 'ControlLeft', 'ControlRight', 'KeyQ', 'KeyE'].includes(e.code) || (e.ctrlKey && this.locked)) e.preventDefault();
       if (e.repeat) return;
       this.keys.add(e.code);
       if (e.code === 'Space') this.jumpPressed = true;
-      if (e.code === 'KeyC') this.crouchToggle = !this.crouchToggle;
-      if (['Space', 'ControlLeft', 'KeyQ', 'KeyE'].includes(e.code)) e.preventDefault();
+      if (e.code === 'KeyX') this.crouchToggle = !this.crouchToggle;
     });
     addEventListener('keyup', e => this.keys.delete(e.code));
     addEventListener('blur', () => { this.keys.clear(); this.fireHeld = false; });
@@ -116,7 +121,7 @@ export class Input {
       el.addEventListener('pointercancel', end);
     };
     hold(ui.fire, () => { this.touchFire = true; this.firePressed = true; }, () => { this.touchFire = false; }, true);
-    hold(ui.jump, () => { this.jumpPressed = true; });
+    hold(ui.jump, () => { this.jumpPressed = true; this.touchJump = true; }, () => { this.touchJump = false; });
     hold(ui.crouch, () => { this.crouchToggle = !this.crouchToggle; ui.crouch.classList.toggle('active', this.crouchToggle); });
     hold(ui.leanL, () => { this.touchLean = -1; }, () => { if (this.touchLean < 0) this.touchLean = 0; });
     hold(ui.leanR, () => { this.touchLean = 1; }, () => { if (this.touchLean > 0) this.touchLean = 0; });
@@ -125,7 +130,7 @@ export class Input {
 
   resetTouch() {
     Object.assign(this.stick, { id: null, x: 0, y: 0, sprint: false });
-    this.lookIds.clear(); this.touchFire = false; this.touchLean = 0;
+    this.lookIds.clear(); this.touchFire = false; this.touchLean = 0; this.touchJump = false;
     if (this.touchUI) {
       this.touchUI.stickBase.classList.remove('on', 'sprint');
       this.touchUI.crouch.classList.toggle('active', this.crouchToggle);
@@ -136,6 +141,7 @@ export class Input {
 
   setSensitivity(v) { this.sensitivity = v; localStorage.setItem('rift.sens', String(v)); }
   setInvert(v) { this.invertY = v; localStorage.setItem('rift.invert', v ? '1' : '0'); }
+  setFullscreen(v) { this.fullscreen = v; localStorage.setItem('rift.fullscreen', v ? '1' : '0'); }
 
   /** Build this frame's command and clear one-shot presses. */
   command() {
@@ -145,14 +151,15 @@ export class Input {
       strafe: clamp1((k('KeyD') || k('ArrowRight') ? 1 : 0) - (k('KeyA') || k('ArrowLeft') ? 1 : 0) + this.stick.x),
       yaw: this.yaw, pitch: this.pitch,
       jump: this.jumpPressed,
-      crouch: this.crouchToggle || k('ControlLeft') || k('ControlRight'),
+      swimUp: k('Space') || this.touchJump,          // held: rise while swimming
+      crouch: this.crouchToggle || k('KeyC') || k('ControlLeft') || k('ControlRight'),
       sprint: k('ShiftLeft') || k('ShiftRight') || this.stick.sprint,
       lean: clamp1((k('KeyE') ? 1 : 0) - (k('KeyQ') ? 1 : 0) + this.touchLean),
       fire: this.fireHeld || this.touchFire, firePressed: this.firePressed,
     };
     this.jumpPressed = false; this.firePressed = false;
-    // holding Ctrl cancels a C toggle so the two never fight
-    if (k('ControlLeft') || k('ControlRight')) this.crouchToggle = false;
+    // holding C or Ctrl cancels an X toggle so the two never fight
+    if (k('KeyC') || k('ControlLeft') || k('ControlRight')) this.crouchToggle = false;
     return cmd;
   }
 }

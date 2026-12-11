@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <meta name="theme-color" content="#0a0605">
+  <meta name="theme-color" content="#060505">
   <meta name="mobile-web-app-capable" content="yes">
   <title>Rift Outpost</title>
   <link rel="stylesheet" href="style.css">
@@ -16,11 +16,15 @@
     <div id="hint"></div>
     <div id="toast"></div>
     <div id="hurt"></div>
+    <div id="underwater"></div>
+    <canvas id="automap"></canvas>
     <div id="vitals">
       <div class="label">HEALTH</div>
       <div id="health">100</div>
       <div class="bar"><div id="healthBar"></div></div>
+      <div id="air"><div class="label">AIR</div><div class="bar"><div id="airBar"></div></div></div>
     </div>
+    <div id="discover"></div>
     <div id="stance">STAND</div>
   </div>
 
@@ -30,6 +34,7 @@
     <div id="lookZone"></div>
     <div id="stickBase"><div id="stickKnob"></div></div>
     <button id="tPause" class="tbtn small" aria-label="Pause">❚❚</button>
+    <button id="tMap" class="tbtn small" aria-label="Map">MAP</button>
     <button id="tFire" class="tbtn fire" aria-label="Fire">FIRE</button>
     <button id="tJump" class="tbtn" aria-label="Jump">JUMP</button>
     <button id="tCrouch" class="tbtn" aria-label="Crouch">CROUCH</button>
@@ -45,15 +50,17 @@
   <div id="startScreen" class="screen">
     <div class="panel">
       <h1>RIFT OUTPOST</h1>
-      <p class="tag">Prototype · movement and atmosphere test</p>
-      <p>Research Outpost Kessel went silent six hours ago. Something came through the rift beneath it.
-        Get to the rift chamber and seal it.</p>
+      <p class="tag">Prototype · explore the labyrinth</p>
+      <p>Outpost Kessel was dug into catacombs far older than the colony. Six hours ago it went silent:
+        something came through a rift at the far end of the labyrinth. Find your way through the flooded
+        vaults, the ossuary and the galleries, and seal it.</p>
       <table class="keys touch-only">
         <tr><td>Left thumb</td><td>Move (push far forward to sprint)</td></tr>
         <tr><td>Right thumb</td><td>Drag to look and aim</td></tr>
         <tr><td>FIRE</td><td>Shoot (you can drag on it to aim)</td></tr>
-        <tr><td>JUMP / CROUCH</td><td>Jump / toggle crouch</td></tr>
+        <tr><td>JUMP / CROUCH</td><td>Jump / toggle crouch (in deep water: rise / dive)</td></tr>
         <tr><td>◀ ▶</td><td>Hold to lean</td></tr>
+        <tr><td>MAP</td><td>Show what you have explored</td></tr>
         <tr><td>❚❚</td><td>Pause</td></tr>
       </table>
       <table class="keys mouse-only">
@@ -61,13 +68,14 @@
         <tr><td>Left click</td><td>Fire</td></tr>
         <tr><td>W A S D</td><td>Move</td></tr>
         <tr><td>Shift</td><td>Sprint</td></tr>
-        <tr><td>Space</td><td>Jump</td></tr>
-        <tr><td>Ctrl (hold) / C (toggle)</td><td>Crouch</td></tr>
+        <tr><td>Space</td><td>Jump (in deep water: rise)</td></tr>
+        <tr><td>C or Ctrl (hold) / X (toggle)</td><td>Crouch (in deep water: dive)</td></tr>
         <tr><td>Q / E (hold)</td><td>Lean left / right</td></tr>
+        <tr><td>M or Tab</td><td>Map of what you have explored</td></tr>
         <tr><td>Esc</td><td>Pause</td></tr>
       </table>
       <button id="startBtn"><span class="mouse-only">Click to start</span><span class="touch-only">Tap to start</span></button>
-      <p class="small mouse-only">Best in Chrome, Edge or Firefox with a mouse. Also playable on phones.</p>
+      <p class="small mouse-only">Best in Chrome or Edge with a mouse, full screen. Also playable on phones.</p>
       <p class="small touch-only">Plays full screen and sideways. Headphones recommended.</p>
     </div>
   </div>
@@ -78,6 +86,7 @@
       <label class="row mouse-only">Mouse sensitivity <input id="sens" type="range" min="5" max="60" step="1"></label>
       <label class="row touch-only">Look sensitivity <input id="touchSens" type="range" min="2" max="16" step="1"></label>
       <label class="row"><input id="invert" type="checkbox"> Invert look up/down</label>
+      <label class="row mouse-only"><input id="fullscreen" type="checkbox"> Play full screen (keeps Ctrl+W from closing the tab)</label>
       <button id="resumeBtn">Resume</button>
       <button id="restartBtn" class="ghost">Restart level</button>
     </div>
@@ -95,7 +104,7 @@
     <div class="panel">
       <h2 class="pink">Rift sealed</h2>
       <p id="winStats"></p>
-      <p>That's the end of the movement prototype. Next up: co-op and versus.</p>
+      <p>The labyrinth is quiet again. Next up: co-op and versus.</p>
       <button id="againBtn">Play again</button>
     </div>
   </div>

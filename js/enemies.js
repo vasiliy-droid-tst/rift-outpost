@@ -133,9 +133,10 @@ export function makeHuskModel() {
     const l = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.06, 0.55, 8), dark);
     l.position.y = -0.27; leg.add(l); legs.push(leg);
   }
-  const light = new THREE.PointLight(0xff5a10, 1.5, 3, 2); light.position.set(0, 0.9, -0.4); root.add(light);
+  // no light of its own: with this many creatures the level would have too many lights.
+  // The glowing cracks and eyes still show in the dark.
   const mats = [skin, dark];
-  return { root, body, head, arms, legs, glow, light, mats };
+  return { root, body, head, arms, legs, glow, mats };
 }
 
 export function poseHusk(model, h, time) {
@@ -153,7 +154,6 @@ export function poseHusk(model, h, time) {
     const t = Math.min(1, h.deadT * 2.5);
     model.body.rotation.x = -t * 1.45;
     model.body.position.y = -t * 0.35;
-    model.light.intensity = Math.max(0, 1.5 - h.deadT);
     model.glow.emissiveIntensity = Math.max(0, 2.2 - h.deadT * 1.5);
   }
 }
